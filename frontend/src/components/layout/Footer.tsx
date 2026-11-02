@@ -277,7 +277,7 @@ export function Footer() {
           &copy; 2026 Royace Lighting. All rights reserved.
         </p>
         <p className="text-[0.68rem] font-normal tracking-[0.08em] text-white/55">
-        Design and Developed by <a href="https://www.jaikvik.com" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--gold-light)] no-underline transition hover:text-[var(--gold)]">Jaikvik Technology India Pvt Ltd</a>
+        Design and Developed by <a href="https://www.arkatechnovation.com" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--gold-light)] no-underline transition hover:text-[var(--gold)]">Arka Technovation Pvt Ltd</a>
         </p>
       </div>
     </footer>
