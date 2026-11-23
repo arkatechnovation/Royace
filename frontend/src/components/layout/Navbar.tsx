@@ -589,7 +589,7 @@ export function Navbar() {
                                   )}
                                   {typeof product.sellingPrice === 'number' && (
                                     <p className="mt-1 text-xs text-[#faf7f080]">
-                                      â‚¹{product.sellingPrice.toLocaleString('en-IN')}
+                                      ₹{product.sellingPrice.toLocaleString('en-IN')}
                                     </p>
                                   )}
                                 </div>
@@ -649,7 +649,7 @@ export function Navbar() {
                                   {(order.items || []).map((item) => item.name).filter(Boolean).join(', ') || order.paymentId || order.delivery?.waybill}
                                 </p>
                                 <div className="mt-2 flex flex-wrap gap-3 text-[0.56rem] uppercase tracking-[0.13em] text-[#faf7f045]">
-                                  {orderTotal ? <span>â‚¹{orderTotal.toLocaleString('en-IN')}</span> : null}
+                                  {orderTotal ? <span>₹{orderTotal.toLocaleString('en-IN')}</span> : null}
                                   {orderDate ? <span>{new Date(orderDate).toLocaleDateString('en-IN')}</span> : null}
                                 </div>
                               </Link>
