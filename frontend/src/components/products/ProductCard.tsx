@@ -41,10 +41,8 @@ export function ProductCard({ product }: ProductCardProps) {
   const [adding, setAdding] = useState(false);
   const wishlisted = useAppSelector(selectIsWishlisted(product._id));
 
-  const discount =
-    product.retailPrice > product.sellingPrice
-      ? Math.round(((product.retailPrice - product.sellingPrice) / product.retailPrice) * 100)
-      : 0;
+  const savings = product.retailPrice - product.sellingPrice;
+  const onSale = savings > 0;
 
   const orderedAssets = product.imageAssets?.length
     ? [...product.imageAssets].sort((a, b) => Number(a.order || 0) - Number(b.order || 0))
@@ -218,13 +216,16 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.totalQuantity === 0 && (
               <span className="badge-dark">Sold Out</span>
             )}
-            {discount > 0 && product.totalQuantity > 0 && (
-              <span className="badge-gold">−{discount}%</span>
-            )}
             {product.isNew && (
               <span className="badge-dark" style={{ borderColor: 'rgba(0,96,57,0.3)', color: 'var(--gold)' }}>New</span>
             )}
           </div>
+
+          {onSale && product.totalQuantity > 0 && (
+            <span className="absolute bottom-0 left-0 rounded-tr-sm bg-[#b83e40] px-3 py-1 font-serif text-xs font-bold text-white">
+              SALE
+            </span>
+          )}
 
           {/* Wishlist button */}
           <button
@@ -351,23 +352,21 @@ export function ProductCard({ product }: ProductCardProps) {
           </h3>
 
           {/* Pricing */}
-          <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.75rem' }}>
-            {product.retailPrice > product.sellingPrice && (
-              <del aria-label="Original price" className="opacity-65">
-                Rs. {product.retailPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-serif text-[var(--ivory)]">
+            <strong className="whitespace-nowrap text-lg">
+              Rs. {product.sellingPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </strong>
+            {onSale && (
+              <del aria-label="Original price" className="whitespace-nowrap text-sm">
+                Rs. {product.retailPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </del>
             )}
-            <span
-              style={{
-                fontFamily: "'Playfair Display', serif",
-                fontSize: '1.1rem',
-                fontWeight: 400,
-                color: 'var(--ivory)',
-              }}
-            >
-              Rs. {product.sellingPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-            </span>
           </div>
+          {onSale && (
+            <p className="mt-1 font-serif text-sm text-[#ffb3ae]">
+              Save Rs. {savings.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+            </p>
+          )}
 
           {/* Color swatches */}
           {product.colors && product.colors.length > 0 && (
