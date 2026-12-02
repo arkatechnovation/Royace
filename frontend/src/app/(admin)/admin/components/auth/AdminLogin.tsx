@@ -28,7 +28,7 @@ export function AdminLogin() {
       localStorage.setItem('royace_admin_last_login_at', new Date().toISOString());
       dispatch(setAdminAuth({ token, admin: { _id: userId, name, email: form.email, role } }));
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Login failed');
+      setError(err.response?.data?.message || (err.response ? 'Sign-in failed. Please try again.' : 'Cannot reach the admin API. Check that the backend is running.'));
     } finally {
       setLoading(false);
     }

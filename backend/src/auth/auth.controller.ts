@@ -43,7 +43,7 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @Get('profile')
   async getProfile(@Request() req) {
-    const data = await this.authService.getProfile(req.user._id);
+    const data = req.user;
     return { success: true, data };
   }
 

@@ -1,3 +1,4 @@
+import { AdvertisementsModule } from './advertisements/advertisements.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
@@ -70,6 +71,7 @@ import { DeletedItemsModule } from './deleted-items/deleted-items.module';
     NewsletterModule,
     EnquiriesModule,
     AnnouncementsModule,
+    AdvertisementsModule,
     DeletedItemsModule,
   ],
 })

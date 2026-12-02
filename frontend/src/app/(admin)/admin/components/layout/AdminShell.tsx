@@ -43,6 +43,7 @@ const NAV_SECTIONS = [
   {
     label: 'Content',
     items: [
+      { href: '/admin/advertisement', icon: Monitor, label: 'Advertisement' },
       { href: '/admin/announcements', icon: Megaphone, label: 'Announcements' },
     ],
   },

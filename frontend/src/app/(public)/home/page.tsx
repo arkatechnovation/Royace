@@ -1,3 +1,4 @@
+import { AdvertisementPlacement } from '@/components/layout/AdvertisementPlacement';
 import { Metadata } from 'next';
 import { BrandStoryRedesign } from '@/components/home/BrandStoryRedesign';
 
@@ -27,6 +28,7 @@ export default async function HomePage() {
   return (
     <div className="home-page">
       <HeroSection />
+      <AdvertisementPlacement placement="banner" />
       <HomePromoMosaic categories={collections} />
       <BrandStoryRedesign />
       <ServiceHighlights />

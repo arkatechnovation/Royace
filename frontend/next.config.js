@@ -9,10 +9,15 @@ const nextConfig = {
     ],
   },
   async rewrites() {
+    const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
     return [
       {
+        source: "/uploads/:path*",
+        destination: backendUrl.replace(/\/api\/?$/, "") + "/uploads/:path*",
+      },
+      {
         source: "/api/:path*",
-        destination: `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"}/:path*`,
+        destination: `${backendUrl}/:path*`,
       },
     ];
   },

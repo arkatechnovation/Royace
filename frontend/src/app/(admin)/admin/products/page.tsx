@@ -63,6 +63,25 @@ type CropState = {
 
 export default function AdminProductsPage() {
   const queryClient = useQueryClient();
+  const [discountTarget, setDiscountTarget] = useState<{ id: string; name: string } | null>(null);
+  const [percent, setPercent] = useState('50');
+  const [discountStatus, setDiscountStatus] = useState('');
+  const applyDiscount = useMutation({
+    mutationFn: ({ id, percentage }: { id: string; percentage: number }) =>
+      adminApi.put('/products/admin/discount/' + id, { percent: percentage }),
+    onSuccess: ({ data }) => {
+      setDiscountStatus(`Updated prices for ${data.data.count} product(s).`);
+      setDiscountTarget(null);
+      queryClient.invalidateQueries({ queryKey: ['admin-products'] });
+    },
+    onError: () => setDiscountStatus('Could not update prices. Please try again.'),
+  });
+  const openDiscount = (id: string, name: string) => {
+    setPercent('50');
+    setDiscountStatus('');
+    setDiscountTarget({ id, name });
+  };
+
   const fileRef = useRef<HTMLInputElement>(null);
   const cropDragRef = useRef<{ startX: number; startY: number; offsetX: number; offsetY: number } | null>(null);
 
@@ -552,6 +571,25 @@ export default function AdminProductsPage() {
         </button>
       </div>
 
+      <button type="button" className="btn-admin" disabled={applyDiscount.isPending}
+        onClick={() => openDiscount('all', 'All existing products')}>Set catalog discount</button>
+      {discountTarget && (
+        <form className="space-y-3 rounded-lg border p-4" onSubmit={e => {
+          e.preventDefault();
+          applyDiscount.mutate({ id: discountTarget.id, percentage: Number(percent) });
+        }}>
+          <strong>{discountTarget.name}</strong>
+          <p className="text-sm">This replaces the selling price using the retail price. Enter 0% to restore retail pricing.</p>
+          <label className="block">Discount (%)
+            <input className="ml-2 rounded border p-2" required type="number" min="0" max="100" step="0.01"
+              value={percent} onChange={e => setPercent(e.target.value)} />
+          </label>
+          <button className="btn-admin" disabled={applyDiscount.isPending}>Apply discount</button>
+          <button type="button" className="ml-3" disabled={applyDiscount.isPending} onClick={() => setDiscountTarget(null)}>Cancel</button>
+        </form>
+      )}
+      {discountStatus && <p role="status">{discountStatus}</p>}
+
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1 max-w-xs">
@@ -614,6 +652,8 @@ export default function AdminProductsPage() {
                       <td className="px-5 py-4 text-sm text-gray-500 capitalize">{p.category?.name || p.category}</td>
                       <td className="px-5 py-4">
                         <p className="text-sm font-semibold text-gray-900">Rs. {p.sellingPrice}</p>
+                        <button type="button" className="text-xs underline" disabled={applyDiscount.isPending}
+                          onClick={() => { openDiscount(p._id, p.name); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Set discount</button>
                         {p.retailPrice > p.sellingPrice && (
                           <p className="text-xs text-gray-400 line-through">Rs. {p.retailPrice}</p>
                         )}

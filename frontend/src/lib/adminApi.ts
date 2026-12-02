@@ -17,7 +17,7 @@ adminApi.interceptors.response.use(
   (res) => res,
   (err) => {
     const requestUrl = err.config?.url || '';
-    const isLoginRequest = requestUrl.includes('/auth/login');
+    const isLoginRequest = requestUrl.endsWith('/auth/admin/login');
 
     if (err.response?.status === 401 && !isLoginRequest && typeof window !== 'undefined') {
       localStorage.removeItem('nc_admin_token');

@@ -351,7 +351,12 @@ export function ProductCard({ product }: ProductCardProps) {
           </h3>
 
           {/* Pricing */}
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.75rem' }}>
+            {product.retailPrice > product.sellingPrice && (
+              <del aria-label="Original price" className="opacity-65">
+                Rs. {product.retailPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              </del>
+            )}
             <span
               style={{
                 fontFamily: "'Playfair Display', serif",
@@ -360,13 +365,8 @@ export function ProductCard({ product }: ProductCardProps) {
                 color: 'var(--ivory)',
               }}
             >
-              ₹{product.sellingPrice.toLocaleString('en-IN')}
+              Rs. {product.sellingPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </span>
-            {product.retailPrice > product.sellingPrice && (
-              <span className="price-crossed">
-                ₹{product.retailPrice.toLocaleString('en-IN')}
-              </span>
-            )}
           </div>
 
           {/* Color swatches */}

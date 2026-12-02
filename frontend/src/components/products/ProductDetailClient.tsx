@@ -439,23 +439,18 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             {product.name}
           </h1>
 
-          {/* Price */}
-          <div className="mt-5 flex flex-wrap items-baseline gap-3">
+          <h2 className="mt-5 text-lg font-semibold">Price</h2>
+          <div className="mt-1 flex flex-wrap items-baseline gap-3">
+            {product.retailPrice > product.sellingPrice && (
+              <del aria-label="Original price" className="opacity-65">
+                Rs. {product.retailPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+              </del>
+            )}
             <span
               className="text-3xl font-semibold text-[#006039]"
             >
-              ₹{product.sellingPrice.toLocaleString('en-IN')}
+              Rs. {product.sellingPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </span>
-            {product.retailPrice > product.sellingPrice && (
-              <>
-                <span className="text-sm text-[#173126]/42 line-through">₹{product.retailPrice.toLocaleString('en-IN')}</span>
-                <span
-                  className="bg-[#006039]/8 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-[#006039]"
-                >
-                  Save ₹{(product.retailPrice - product.sellingPrice).toLocaleString('en-IN')}
-                </span>
-              </>
-            )}
           </div>
 
           {product.description && (

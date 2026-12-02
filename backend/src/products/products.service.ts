@@ -124,6 +124,19 @@ export class ProductsService {
     return this.productModel.findByIdAndUpdate(id, updateData, { new: true });
   }
 
+  async applyDiscount(target: string, percent: number) {
+    if (target !== 'all' && !Types.ObjectId.isValid(target)) {
+      throw new BadRequestException('Invalid product');
+    }
+    const filter = target === 'all' ? {} : { _id: new Types.ObjectId(target) };
+    const result = await this.productModel.updateMany(filter, [
+      { $set: { retailPrice: { $cond: [{ $gt: ['$retailPrice', 0] }, '$retailPrice', '$sellingPrice'] } } },
+      { $set: { sellingPrice: { $round: [{ $divide: [{ $multiply: ['$retailPrice', 100 - percent] }, 100] }, 2] } } },
+    ]);
+    if (target !== 'all' && !result.matchedCount) throw new NotFoundException('Product not found');
+    return { count: result.matchedCount };
+  }
+
   async remove(id: string) {
     const product = await this.productModel.findById(id);
     if (!product) throw new NotFoundException('Product not found');
