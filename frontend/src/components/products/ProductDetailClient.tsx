@@ -86,10 +86,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     `Hi Royace Lighting, I want to enquire about ${product.name}.`,
   )}`;
 
-  const discount =
-    product.retailPrice > product.sellingPrice
-      ? Math.round(((product.retailPrice - product.sellingPrice) / product.retailPrice) * 100)
-      : 0;
+  const savings = product.retailPrice - product.sellingPrice;
 
   const handleAddToCart = async () => {
     if (!token) { dispatch(openAuthModal('login')); return; }
@@ -331,15 +328,6 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               </div>
             )}
 
-            {discount > 0 && (
-              <span
-                className="badge-gold"
-                style={{ position: 'absolute', top: '1.25rem', left: '1.25rem' }}
-              >
-                −{discount}%
-              </span>
-            )}
-
             <button
               style={{
                 position: 'absolute',
@@ -439,19 +427,22 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             {product.name}
           </h1>
 
-          <h2 className="mt-5 text-lg font-semibold">Price</h2>
-          <div className="mt-1 flex flex-wrap items-baseline gap-3">
-            {product.retailPrice > product.sellingPrice && (
-              <del aria-label="Original price" className="opacity-65">
-                Rs. {product.retailPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+          <h2 className="mt-5 font-serif text-xl font-bold">Price</h2>
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1 font-serif text-2xl text-neutral-900 sm:text-3xl">
+            {savings > 0 && (
+              <del aria-label="Original price" className="whitespace-nowrap">
+                Rs. {product.retailPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </del>
             )}
-            <span
-              className="text-3xl font-semibold text-[#006039]"
-            >
-              Rs. {product.sellingPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+            <span className="whitespace-nowrap">
+              Rs. {product.sellingPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
+          {savings > 0 && (
+            <p className="mt-3 font-serif text-lg text-[#b83e40]">
+              Save Rs. {savings.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+            </p>
+          )}
 
           {product.description && (
             <p className="mt-5 text-sm leading-7 text-[#173126]/68">
