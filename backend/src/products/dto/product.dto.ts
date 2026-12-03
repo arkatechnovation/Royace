@@ -1,4 +1,4 @@
-import { Max, Min, IsArray, IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
+import { Length, Max, Min, IsArray, IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 import { Transform } from 'class-transformer';
 
 const parseJsonValue = (value: unknown) => {
@@ -215,6 +215,13 @@ export class ProductQueryDto {
 }
 
 export class ProductDiscountDto {
+  @IsOptional()
+  @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
+  @IsString()
+  @Length(1, 80)
+  offerTitle?: string;
+
+
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   @Max(100)

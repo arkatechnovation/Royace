@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { addToCartThunk } from '../../store/slices/cartSlice';
 import { openAuthModal, openCartDrawer, addToast } from '../../store/slices/uiSlice';
+import { defaultOfferTitle, discountPercent } from '@/lib/productOffer';
 import { getAssetUrl } from '@/lib/urls';
 import { selectIsWishlisted, toggleWishlistItem } from '@/store/slices/wishlistSlice';
 
@@ -18,6 +19,7 @@ interface Product {
   sku?: string;
   sellingPrice: number;
   retailPrice: number;
+  offerTitle?: string;
   image?: string;
   images?: string[];
   primaryImage?: string;
@@ -221,12 +223,6 @@ export function ProductCard({ product }: ProductCardProps) {
             )}
           </div>
 
-          {onSale && product.totalQuantity > 0 && (
-            <span className="absolute bottom-0 left-0 rounded-tr-sm bg-[#b83e40] px-3 py-1 font-serif text-xs font-bold text-white">
-              SALE
-            </span>
-          )}
-
           {/* Wishlist button */}
           <button
             onClick={handleWishlist}
@@ -363,9 +359,14 @@ export function ProductCard({ product }: ProductCardProps) {
             )}
           </div>
           {onSale && (
-            <p className="mt-1 font-serif text-sm text-[#ffb3ae]">
-              Save Rs. {savings.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-            </p>
+            <div className="mt-1.5 space-y-0.5 font-serif">
+              <p className="text-sm font-medium text-[var(--gold-light)]">
+                {product.offerTitle || defaultOfferTitle} · {discountPercent(product.retailPrice, product.sellingPrice)}% off
+              </p>
+              <p className="text-sm text-[#ffb3ae]">
+                Save Rs. {savings.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+              </p>
+            </div>
           )}
 
           {/* Color swatches */}

@@ -73,7 +73,7 @@ export class ProductsController {
   @UseGuards(JwtAuthGuard, AdminGuard)
   @Put('admin/discount/:target')
   async applyDiscount(@Param('target') target: string, @Body() dto: ProductDiscountDto) {
-    const data = await this.productsService.applyDiscount(target, dto.percent);
+    const data = await this.productsService.applyDiscount(target, dto.percent, dto.offerTitle);
     return { success: true, data };
   }
 

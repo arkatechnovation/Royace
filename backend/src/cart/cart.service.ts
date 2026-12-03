@@ -16,7 +16,7 @@ export class CartService {
     if (!cart) {
       cart = await this.cartModel.create({ userId: new Types.ObjectId(userId), items: [] });
     }
-    return cart;
+    return this.withCurrentPrices(cart);
   }
 
   async addToCart(
@@ -77,7 +77,7 @@ export class CartService {
     }
 
     await cart.save();
-    return cart;
+    return this.withCurrentPrices(cart);
   }
 
   async updateCartItem(
@@ -116,7 +116,7 @@ export class CartService {
     }
 
     await cart.save();
-    return cart;
+    return this.withCurrentPrices(cart);
   }
 
   async removeFromCart(userId: string, productId: string, color?: string, size?: string) {
@@ -133,7 +133,7 @@ export class CartService {
     ) as any;
 
     await cart.save();
-    return cart;
+    return this.withCurrentPrices(cart);
   }
 
   async clearCart(userId: string) {
@@ -142,6 +142,19 @@ export class CartService {
       { items: [] },
     );
     return { message: 'Cart cleared' };
+  }
+
+  private async withCurrentPrices(cart: CartDocument) {
+    if (!cart.items.length) return cart;
+    const products = await this.productModel.find({
+      _id: { $in: cart.items.map(item => item.productId).filter(id => Types.ObjectId.isValid(id)) },
+    }).select('sellingPrice');
+    const prices = new Map(products.map(product => [String(product._id), product.sellingPrice]));
+    for (const item of cart.items) {
+      const price = prices.get(item.productId);
+      if (price !== undefined) item.price = price;
+    }
+    return cart;
   }
 
   private getProductDisplayImage(product: ProductDocument) {

@@ -1,5 +1,7 @@
 'use client';
 
+import { defaultOfferTitle, discountPercent } from '@/lib/productOffer';
+
 import { useEffect, useState, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2, Image as ImageIcon, X, Loader2, Search, GripVertical, Star, ExternalLink, Crop } from 'lucide-react';
@@ -64,11 +66,12 @@ type CropState = {
 export default function AdminProductsPage() {
   const queryClient = useQueryClient();
   const [discountTarget, setDiscountTarget] = useState<{ id: string; name: string } | null>(null);
+  const [offerTitle, setOfferTitle] = useState(defaultOfferTitle);
   const [percent, setPercent] = useState('50');
   const [discountStatus, setDiscountStatus] = useState('');
   const applyDiscount = useMutation({
     mutationFn: ({ id, percentage }: { id: string; percentage: number }) =>
-      adminApi.put('/products/admin/discount/' + id, { percent: percentage }),
+      adminApi.put('/products/admin/discount/' + id, { percent: percentage, offerTitle: offerTitle.trim() }),
     onSuccess: ({ data }) => {
       setDiscountStatus(`Updated prices for ${data.data.count} product(s).`);
       setDiscountTarget(null);
@@ -76,8 +79,9 @@ export default function AdminProductsPage() {
     },
     onError: () => setDiscountStatus('Could not update prices. Please try again.'),
   });
-  const openDiscount = (id: string, name: string) => {
-    setPercent('50');
+  const openDiscount = (id: string, name: string, title = defaultOfferTitle, percentage = 50) => {
+    setOfferTitle(title);
+    setPercent(String(percentage));
     setDiscountStatus('');
     setDiscountTarget({ id, name });
   };
@@ -572,7 +576,7 @@ export default function AdminProductsPage() {
       </div>
 
       <button type="button" className="btn-admin" disabled={applyDiscount.isPending}
-        onClick={() => openDiscount('all', 'All existing products')}>Set catalog discount</button>
+        onClick={() => openDiscount('all', 'All existing products')}>Manage catalog offer</button>
       {discountTarget && (
         <form className="space-y-3 rounded-lg border p-4" onSubmit={e => {
           e.preventDefault();
@@ -580,11 +584,16 @@ export default function AdminProductsPage() {
         }}>
           <strong>{discountTarget.name}</strong>
           <p className="text-sm">This replaces the selling price using the retail price. Enter 0% to restore retail pricing.</p>
+          <label className="block">Offer text
+            <input className="ml-2 rounded border p-2" required maxLength={80} pattern=".*\S.*"
+              value={offerTitle} onChange={e => setOfferTitle(e.target.value)} />
+          </label>
           <label className="block">Discount (%)
             <input className="ml-2 rounded border p-2" required type="number" min="0" max="100" step="0.01"
               value={percent} onChange={e => setPercent(e.target.value)} />
           </label>
-          <button className="btn-admin" disabled={applyDiscount.isPending}>Apply discount</button>
+          <p className="text-sm">{Number(percent) > 0 ? `${offerTitle.trim()} · ${percent}% off` : 'Offer hidden at 0%'}</p>
+          <button className="btn-admin" disabled={applyDiscount.isPending}>Apply offer</button>
           <button type="button" className="ml-3" disabled={applyDiscount.isPending} onClick={() => setDiscountTarget(null)}>Cancel</button>
         </form>
       )}
@@ -653,7 +662,7 @@ export default function AdminProductsPage() {
                       <td className="px-5 py-4">
                         <p className="text-sm font-semibold text-gray-900">Rs. {p.sellingPrice}</p>
                         <button type="button" className="text-xs underline" disabled={applyDiscount.isPending}
-                          onClick={() => { openDiscount(p._id, p.name); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Set discount</button>
+                          onClick={() => { openDiscount(p._id, p.name, p.offerTitle, discountPercent(p.retailPrice, p.sellingPrice)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Set discount</button>
                         {p.retailPrice > p.sellingPrice && (
                           <p className="text-xs text-gray-400 line-through">Rs. {p.retailPrice}</p>
                         )}

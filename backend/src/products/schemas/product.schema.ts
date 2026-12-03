@@ -162,6 +162,9 @@ export class Product {
 
   // ── Status ─────────────────────────────────────────────────────────────────
 
+  @Prop({ trim: true, maxlength: 80 })
+  offerTitle?: string;
+
   @Prop({ default: true })
   isActive: boolean;
 }
