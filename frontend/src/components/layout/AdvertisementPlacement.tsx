@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { getAssetUrl } from '@/lib/urls';
@@ -55,12 +55,10 @@ export function AdvertisementPlacement({ placement }: { placement: Advertisement
 
 function AdvertisementPopup({ version, children }: { version: string; children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const timer = useRef<number | undefined>(undefined);
-  const dismiss = useCallback(() => {
-    window.clearTimeout(timer.current);
+  function dismiss() {
     try { sessionStorage.setItem('royace-dismissed-ad', version); } catch {}
     dialog.current?.close();
-  }, [version]);
+  }
 
   useEffect(() => {
     const node = dialog.current;
@@ -68,35 +66,10 @@ function AdvertisementPopup({ version, children }: { version: string; children: 
     try { if (sessionStorage.getItem('royace-dismissed-ad') === version) return; } catch {}
     node.showModal();
 
-    function startCountdown() {
-      if (node?.open && timer.current === undefined) {
-        timer.current = window.setTimeout(dismiss, 5000);
-      }
-    }
-    function onWheel(event: WheelEvent) {
-      if (!event.ctrlKey && event.deltaY !== 0) startCountdown();
-    }
-    let touchY = 0;
-    function onTouchStart(event: TouchEvent) {
-      touchY = event.touches[0].clientY;
-    }
-    function onTouchMove(event: TouchEvent) {
-      if (event.touches.length === 1 && Math.abs(event.touches[0].clientY - touchY) >= 8) startCountdown();
-    }
-
-    const controller = new AbortController();
-    const options = { capture: true, passive: true, signal: controller.signal };
-    window.addEventListener('scroll', startCountdown, options);
-    window.addEventListener('wheel', onWheel, options);
-    window.addEventListener('touchstart', onTouchStart, options);
-    window.addEventListener('touchmove', onTouchMove, options);
     return () => {
-      controller.abort();
-      window.clearTimeout(timer.current);
-      timer.current = undefined;
       if (node.open) node.close();
     };
-  }, [version, dismiss]);
+  }, [version]);
 
   return <dialog ref={dialog} aria-label="Advertisement" onCancel={dismiss}
     className="fixed inset-0 m-auto max-h-[90dvh] w-[min(94vw,1080px)] overflow-auto rounded-lg bg-[#f4f0e7] text-[#173126] shadow-xl backdrop:bg-black/55">
