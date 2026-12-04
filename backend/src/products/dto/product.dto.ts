@@ -227,3 +227,8 @@ export class ProductDiscountDto {
   @Max(100)
   percent: number;
 }
+
+export class OfferVisibilityDto {
+  @IsBoolean()
+  visible: boolean;
+}

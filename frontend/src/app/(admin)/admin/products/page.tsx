@@ -71,13 +71,22 @@ export default function AdminProductsPage() {
   const [discountStatus, setDiscountStatus] = useState('');
   const applyDiscount = useMutation({
     mutationFn: ({ id, percentage }: { id: string; percentage: number }) =>
-      adminApi.put('/products/admin/discount/' + id, { percent: percentage, offerTitle: offerTitle.trim() }),
+      adminApi.put('/products/admin/discount/' + id, { percent: percentage, offerTitle: offerTitle.trim() || undefined }),
     onSuccess: ({ data }) => {
       setDiscountStatus(`Updated prices for ${data.data.count} product(s).`);
       setDiscountTarget(null);
       queryClient.invalidateQueries({ queryKey: ['admin-products'] });
     },
     onError: () => setDiscountStatus('Could not update prices. Please try again.'),
+  });
+  const visibility = useMutation({
+    mutationFn: ({ id, visible }: { id: string; visible: boolean }) =>
+      adminApi.put('/products/admin/offer-visibility/' + id, { visible }),
+    onSuccess: ({ data }, { visible }) => {
+      setDiscountStatus(`Offer line ${visible ? 'enabled' : 'hidden'} for ${data.data.count} product(s).`);
+      queryClient.invalidateQueries({ queryKey: ['admin-products'] });
+    },
+    onError: () => setDiscountStatus('Could not update offer visibility. Please try again.'),
   });
   const openDiscount = (id: string, name: string, title = defaultOfferTitle, percentage = 50) => {
     setOfferTitle(title);
@@ -585,17 +594,25 @@ export default function AdminProductsPage() {
           <strong>{discountTarget.name}</strong>
           <p className="text-sm">This replaces the selling price using the retail price. Enter 0% to restore retail pricing.</p>
           <label className="block">Offer text
-            <input className="ml-2 rounded border p-2" required maxLength={80} pattern=".*\S.*"
+            <input className="ml-2 rounded border p-2" maxLength={80}
               value={offerTitle} onChange={e => setOfferTitle(e.target.value)} />
           </label>
           <label className="block">Discount (%)
             <input className="ml-2 rounded border p-2" required type="number" min="0" max="100" step="0.01"
               value={percent} onChange={e => setPercent(e.target.value)} />
           </label>
-          <p className="text-sm">{Number(percent) > 0 ? `${offerTitle.trim()} · ${percent}% off` : 'Offer hidden at 0%'}</p>
+          <p className="text-sm">{Number(percent) > 0 ? `${offerTitle.trim() || defaultOfferTitle} · ${percent}% off` : 'Retail pricing at 0%'}</p>
           <button className="btn-admin" disabled={applyDiscount.isPending}>Apply offer</button>
           <button type="button" className="ml-3" disabled={applyDiscount.isPending} onClick={() => setDiscountTarget(null)}>Cancel</button>
         </form>
+      )}
+      {discountTarget && (
+        <fieldset disabled={visibility.isPending || applyDiscount.isPending} className="space-y-2 rounded-lg border p-4">
+          <legend>Offer line visibility</legend>
+          <p className="text-sm">Show or hide the offer line for {discountTarget.name}. Prices and savings stay the same.</p>
+          <button type="button" className="btn-admin" onClick={() => visibility.mutate({ id: discountTarget.id, visible: false })}>Hide offer line</button>
+          <button type="button" className="ml-3 underline" onClick={() => visibility.mutate({ id: discountTarget.id, visible: true })}>Show offer line</button>
+        </fieldset>
       )}
       {discountStatus && <p role="status">{discountStatus}</p>}
 

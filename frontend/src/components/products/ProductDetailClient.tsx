@@ -441,9 +441,11 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           </div>
           {savings > 0 && (
             <div className="mt-3 space-y-1 font-serif">
-              <p className="text-lg font-medium text-[#006039]">
-                {product.offerTitle || defaultOfferTitle} · {discountPercent(product.retailPrice, product.sellingPrice)}% off
-              </p>
+              {!product.hideOfferText && (
+                <p className="text-lg font-medium text-[#006039]">
+                  {product.offerTitle || defaultOfferTitle} · {discountPercent(product.retailPrice, product.sellingPrice)}% off
+                </p>
+              )}
               <p className="text-lg text-[#b83e40]">
                 Save Rs. {savings.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
               </p>

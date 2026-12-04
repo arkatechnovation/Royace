@@ -15,6 +15,7 @@ class Advertisement {
   @Prop() title: string;
   @Prop() message: string;
   @Prop() image: string;
+  @Prop() mobileImage?: string;
   @Prop() link: string;
   @Prop({ type: Date }) startsAt: Date;
   @Prop({ type: Date }) endsAt: Date;
@@ -28,6 +29,7 @@ class AdvertisementDto {
   @IsString() @MaxLength(160) title: string;
   @IsString() @MaxLength(600) message: string;
   @IsString() @Matches(webPath) image: string;
+  @IsOptional() @IsString() @Matches(webPath) mobileImage?: string;
   @IsString() @Matches(webPath) link: string;
   @IsOptional() @IsISO8601() startsAt?: string;
   @IsOptional() @IsISO8601() endsAt?: string;
@@ -71,7 +73,7 @@ class AdvertisementsController {
   @UseGuards(JwtAuthGuard, AdminGuard)
   save(@Param('placement') placement: string, @Body() dto: AdvertisementDto) {
     if (!['banner', 'popup'].includes(placement)) throw new BadRequestException('Unknown placement');
-    if (dto.enabled && !dto.title.trim() && !dto.image) throw new BadRequestException('Add a title or an image');
+    if (dto.enabled && !dto.title.trim() && !dto.image && !dto.mobileImage) throw new BadRequestException('Add a title or an image');
     if (dto.startsAt && dto.endsAt && Date.parse(dto.endsAt) <= Date.parse(dto.startsAt)) {
       throw new BadRequestException('End time must follow start time');
     }

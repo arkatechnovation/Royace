@@ -165,6 +165,9 @@ export class Product {
   @Prop({ trim: true, maxlength: 80 })
   offerTitle?: string;
 
+  @Prop({ default: false })
+  hideOfferText?: boolean;
+
   @Prop({ default: true })
   isActive: boolean;
 }

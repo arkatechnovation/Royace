@@ -17,6 +17,7 @@ function PlacementEditor({ placement, initial }: { placement: Advertisement['_id
   const [title, setTitle] = useState(initial?.title ?? '');
   const [message, setMessage] = useState(initial?.message ?? '');
   const [image, setImage] = useState(initial?.image ?? '');
+  const [mobileImage, setMobileImage] = useState(initial?.mobileImage ?? '');
   const [link, setLink] = useState(initial?.link ?? '');
   const [start, setStart] = useState(localDate(initial?.startsAt));
   const [end, setEnd] = useState(localDate(initial?.endsAt));
@@ -28,14 +29,14 @@ function PlacementEditor({ placement, initial }: { placement: Advertisement['_id
     setBusy(true);
     setStatus('');
     try {
-      await adminApi.put('/advertisements/admin/' + placement, { enabled, title, message, image, link,
+      await adminApi.put('/advertisements/admin/' + placement, { enabled, title, message, image, mobileImage, link,
         startsAt: start ? new Date(start).toISOString() : null, endsAt: end ? new Date(end).toISOString() : null });
       setStatus('Saved.');
     } catch (err: any) { setStatus(String(err.response?.data?.message || 'Could not save advertisement.')); }
     finally { setBusy(false); }
   }
 
-  async function upload(file?: File) {
+  async function upload(setArtwork: (url: string) => void, file?: File) {
     if (!file) return;
     setBusy(true);
     setStatus('');
@@ -43,10 +44,24 @@ function PlacementEditor({ placement, initial }: { placement: Advertisement['_id
       const form = new FormData();
       form.append('image', file);
       const res = await adminApi.post('/advertisements/admin/image', form);
-      setImage(res.data.image);
+      setArtwork(res.data.image);
       setStatus('Image ready. Save to apply.');
     } catch { setStatus('Image upload failed. Choose an image under 8 MB.'); }
     finally { setBusy(false); }
+  }
+
+  function artworkField(label: string, url: string, setArtwork: (url: string) => void) {
+    return <div>
+      <label className="block">{label}<input type="file" accept="image/*" className="block text-sm" onChange={e => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        void upload(setArtwork, file);
+      }} /></label>
+      {url && <>
+        <img className="my-2 max-h-28 max-w-full" src={getAssetUrl(url)} alt={label + ' preview'} />
+        <button type="button" className="text-sm underline" aria-label={'Remove ' + label.toLowerCase()} onClick={() => setArtwork('')}>Remove image</button>
+      </>}
+    </div>;
   }
 
   return <form onSubmit={save} className="admin-card p-5">
@@ -55,9 +70,9 @@ function PlacementEditor({ placement, initial }: { placement: Advertisement['_id
       <label className="flex items-center gap-2"><input type="checkbox" checked={enabled} onChange={e => setEnabled(e.target.checked)} /> Enabled</label>
       <label className="block">Title<input className="admin-input" maxLength={160} value={title} onChange={e => setTitle(e.target.value)} /></label>
       <label className="block">Message<textarea className="admin-input" maxLength={600} value={message} onChange={e => setMessage(e.target.value)} /></label>
-      <label className="block">Upload artwork<input type="file" accept="image/*" className="block text-sm" onChange={e => void upload(e.target.files?.[0])} /></label>
-      {image && <div><img className="mb-2 max-h-28 max-w-full" src={getAssetUrl(image)} alt="Advertisement preview" />
-        <button type="button" className="text-sm underline" onClick={() => setImage('')}>Remove image</button></div>}
+      {artworkField('Desktop image', image, setImage)}
+      {artworkField('Mobile image', mobileImage, setMobileImage)}
+      <p className="text-sm text-gray-600">If you upload one image, it appears on both mobile and desktop.</p>
       <label className="block">Offer link (optional)<input className="admin-input" placeholder="/shop" value={link} onChange={e => setLink(e.target.value)} /></label>
       <label className="block">Starts at<input type="datetime-local" className="admin-input" value={start} onChange={e => setStart(e.target.value)} /></label>
       <label className="block">Ends at<input type="datetime-local" className="admin-input" value={end} onChange={e => setEnd(e.target.value)} /></label>

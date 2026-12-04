@@ -124,11 +124,21 @@ export class ProductsService {
     return this.productModel.findByIdAndUpdate(id, updateData, { new: true });
   }
 
-  async applyDiscount(target: string, percent: number, offerTitle?: string) {
+  private discountFilter(target: string) {
     if (target !== 'all' && !Types.ObjectId.isValid(target)) {
       throw new BadRequestException('Invalid product');
     }
-    const filter = target === 'all' ? {} : { _id: new Types.ObjectId(target) };
+    return target === 'all' ? {} : { _id: new Types.ObjectId(target) };
+  }
+
+  async setOfferVisibility(target: string, visible: boolean) {
+    const result = await this.productModel.updateMany(this.discountFilter(target), { $set: { hideOfferText: !visible } });
+    if (target !== 'all' && !result.matchedCount) throw new NotFoundException('Product not found');
+    return { count: result.matchedCount };
+  }
+
+  async applyDiscount(target: string, percent: number, offerTitle?: string) {
+    const filter = this.discountFilter(target);
     const result = await this.productModel.updateMany(filter, [
       { $set: { retailPrice: { $cond: [{ $gt: ['$retailPrice', 0] }, '$retailPrice', '$sellingPrice'] } } },
       { $set: { ...(offerTitle ? { offerTitle: { $literal: offerTitle } } : {}), sellingPrice: { $round: [{ $divide: [{ $multiply: ['$retailPrice', 100 - percent] }, 100] }, 2] } } },

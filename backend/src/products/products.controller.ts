@@ -5,7 +5,7 @@ import {
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { ProductsService } from './products.service';
-import { CreateProductDto, UpdateProductDto, ProductDiscountDto, ProductQueryDto } from './dto/product.dto';
+import { CreateProductDto, UpdateProductDto, ProductDiscountDto, OfferVisibilityDto, ProductQueryDto } from './dto/product.dto';
 import { JwtAuthGuard, AdminGuard } from '../auth/guards/auth.guard';
 
 const multerOptions = {
@@ -74,6 +74,13 @@ export class ProductsController {
   @Put('admin/discount/:target')
   async applyDiscount(@Param('target') target: string, @Body() dto: ProductDiscountDto) {
     const data = await this.productsService.applyDiscount(target, dto.percent, dto.offerTitle);
+    return { success: true, data };
+  }
+
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  @Put('admin/offer-visibility/:target')
+  async setOfferVisibility(@Param('target') target: string, @Body() dto: OfferVisibilityDto) {
+    const data = await this.productsService.setOfferVisibility(target, dto.visible);
     return { success: true, data };
   }
 
