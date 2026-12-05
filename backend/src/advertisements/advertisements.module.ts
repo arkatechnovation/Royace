@@ -4,6 +4,8 @@ import { InjectModel, MongooseModule, Prop, Schema, SchemaFactory } from '@nestj
 import { IsBoolean, IsISO8601, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 import { Model } from 'mongoose';
 import { randomUUID } from 'crypto';
+import { tmpdir } from 'os';
+import { optimizeCampaignVideo } from './campaign-video';
 import { join } from 'path';
 import * as sharp from 'sharp';
 import { AdminGuard, JwtAuthGuard } from '../auth/guards/auth.guard';
@@ -16,6 +18,9 @@ class Advertisement {
   @Prop() message: string;
   @Prop() image: string;
   @Prop() mobileImage?: string;
+  @Prop() video?: string;
+  @Prop() mobileVideo?: string;
+  @Prop() mobileVideoOverride?: string;
   @Prop() link: string;
   @Prop({ type: Date }) startsAt: Date;
   @Prop({ type: Date }) endsAt: Date;
@@ -30,6 +35,9 @@ class AdvertisementDto {
   @IsString() @MaxLength(600) message: string;
   @IsString() @Matches(webPath) image: string;
   @IsOptional() @IsString() @Matches(webPath) mobileImage?: string;
+  @IsOptional() @IsString() @Matches(/^(?:|\/uploads\/campaign-[a-f0-9-]{36}-desktop\.mp4)$/) video?: string;
+  @IsOptional() @IsString() @Matches(/^(?:|\/uploads\/campaign-[a-f0-9-]{36}-mobile\.mp4)$/) mobileVideo?: string;
+  @IsOptional() @IsString() @Matches(/^(?:|\/uploads\/campaign-[a-f0-9-]{36}-mobile\.mp4)$/) mobileVideoOverride?: string;
   @IsString() @Matches(webPath) link: string;
   @IsOptional() @IsISO8601() startsAt?: string;
   @IsOptional() @IsISO8601() endsAt?: string;
@@ -69,11 +77,19 @@ class AdvertisementsController {
     return { image: '/uploads/' + filename };
   }
 
+  @Post('admin/video')
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  @UseInterceptors(FileInterceptor('video', { dest: tmpdir(), limits: { fileSize: 40 * 1024 * 1024, files: 1 } }))
+  async uploadVideo(@Body('variant') variant: string, @UploadedFile() file?: Express.Multer.File) {
+    if (!file) throw new BadRequestException('Choose a video');
+    return optimizeCampaignVideo(file.path, join(__dirname, '../../uploads'), variant === 'mobile');
+  }
+
   @Put('admin/:placement')
   @UseGuards(JwtAuthGuard, AdminGuard)
   save(@Param('placement') placement: string, @Body() dto: AdvertisementDto) {
     if (!['banner', 'popup'].includes(placement)) throw new BadRequestException('Unknown placement');
-    if (dto.enabled && !dto.title.trim() && !dto.image && !dto.mobileImage) throw new BadRequestException('Add a title or an image');
+    if (dto.enabled && !dto.title.trim() && !dto.image && !dto.mobileImage && !(placement === 'popup' && (dto.video || dto.mobileVideoOverride))) throw new BadRequestException('Add a title or media');
     if (dto.startsAt && dto.endsAt && Date.parse(dto.endsAt) <= Date.parse(dto.startsAt)) {
       throw new BadRequestException('End time must follow start time');
     }

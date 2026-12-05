@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    // Allow the 40 MiB campaign file plus its multipart envelope through rewrites.
+    middlewareClientMaxBodySize: '41mb',
+    proxyTimeout: 300000,
+  },
   images: {
     remotePatterns: [
       { protocol: "http", hostname: "localhost" },

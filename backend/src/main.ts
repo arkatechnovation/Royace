@@ -39,6 +39,11 @@ async function bootstrap() {
   // Serve uploaded files statically
   app.useStaticAssets(join(__dirname, '..', 'uploads'), {
     prefix: '/uploads',
+    setHeaders(res, path) {
+      if (/campaign-[a-f0-9-]{36}-(desktop|mobile)\.mp4$/.test(path)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    },
   });
 
   app.setGlobalPrefix('api');

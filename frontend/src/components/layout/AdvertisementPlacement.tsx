@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { getAssetUrl } from '@/lib/urls';
@@ -12,6 +13,9 @@ export type Advertisement = {
   message: string;
   image: string;
   mobileImage?: string;
+  video?: string;
+  mobileVideo?: string;
+  mobileVideoOverride?: string;
   link: string;
   startsAt: string | null;
   endsAt: string | null;
@@ -45,7 +49,7 @@ export function AdvertisementPlacement({ placement }: { placement: Advertisement
   const fallbackImage = ad.image || mobileImage;
   const content = (
     <>
-      {fallbackImage && (
+      {placement === 'popup' && (ad.video || ad.mobileVideoOverride) ? <CampaignVideo ad={ad} /> : fallbackImage && (
         <picture>
           {mobileImage && ad.image && <source media={mobileArtworkMedia} srcSet={getAssetUrl(mobileImage)} />}
           <img src={getAssetUrl(fallbackImage)} alt={ad.title ? '' : 'Advertisement'} className="block w-full object-contain" />
@@ -59,12 +63,34 @@ export function AdvertisementPlacement({ placement }: { placement: Advertisement
     </>
   );
   if (placement === 'banner') return <aside aria-label="Advertisement" className="bg-[#f4f0e7] text-[#173126]">{content}</aside>;
-  return <AdvertisementPopup key={ad.updatedAt} version={ad.updatedAt}>{content}</AdvertisementPopup>;
+  return <AdvertisementPopup key={ad.updatedAt} version={ad.updatedAt} hasVideo={Boolean(ad.video || ad.mobileVideoOverride)}>{content}</AdvertisementPopup>;
 }
 
-function AdvertisementPopup({ version, children }: { version: string; children: React.ReactNode }) {
+function CampaignVideo({ ad }: { ad: Advertisement }) {
+  const [portraitPhone] = useState(() => window.matchMedia('(width < 600px) and (max-aspect-ratio: 3/4)'));
+  const [mobile, setMobile] = useState(portraitPhone.matches);
+  useEffect(() => {
+    const update = () => setMobile(portraitPhone.matches);
+    portraitPhone.addEventListener('change', update);
+    update();
+    return () => portraitPhone.removeEventListener('change', update);
+  }, [portraitPhone]);
+  const src = mobile ? ad.mobileVideoOverride || ad.mobileVideo || ad.video : ad.video || ad.mobileVideoOverride;
+  const poster = mobile ? ad.mobileImage || ad.image : ad.image || ad.mobileImage;
+  const [failedSource, setFailedSource] = useState<string>();
+  if (src === failedSource) return poster
+    ? <img src={getAssetUrl(poster)} alt={ad.title || 'Campaign'} className="block w-full object-contain" />
+    : <p className="p-6">Campaign video unavailable.</p>;
+  return <video src={getAssetUrl(src!)} poster={poster ? getAssetUrl(poster) : undefined}
+    aria-label={ad.title || 'Campaign video'} autoPlay loop muted playsInline disablePictureInPicture preload="metadata"
+    onError={() => setFailedSource(src)} className="block max-h-[84dvh] w-full bg-black object-contain" />;
+}
+
+function AdvertisementPopup({ version, hasVideo, children }: { version: string; hasVideo: boolean; children: React.ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [visible, setVisible] = useState(false);
   function dismiss() {
+    setVisible(false);
     try { sessionStorage.setItem('royace-dismissed-ad', version); } catch {}
     dialog.current?.close();
   }
@@ -74,6 +100,7 @@ function AdvertisementPopup({ version, children }: { version: string; children: 
     if (!node) return;
     try { if (sessionStorage.getItem('royace-dismissed-ad') === version) return; } catch {}
     node.showModal();
+    setVisible(true);
 
     return () => {
       if (node.open) node.close();
@@ -81,9 +108,15 @@ function AdvertisementPopup({ version, children }: { version: string; children: 
   }, [version]);
 
   return <dialog ref={dialog} aria-label="Advertisement" onCancel={dismiss}
-    className="fixed inset-0 m-auto max-h-[90dvh] w-[98vw] max-w-[98vw] md:w-[min(94vw,1080px)] md:max-w-none overflow-auto rounded-lg bg-[#f4f0e7] text-[#173126] shadow-xl backdrop:bg-black/55">
+    className={`fixed inset-0 m-auto overflow-auto rounded-lg bg-[#f4f0e7] text-[#173126] shadow-xl backdrop:bg-black/55 ${hasVideo
+      ? 'max-h-[84dvh] w-[90vw] max-w-[1100px] md:w-[84vw]'
+      : 'max-h-[90dvh] w-[98vw] max-w-[98vw] md:w-[min(94vw,1080px)] md:max-w-none'}`}>
     <button type="button" aria-label="Close advertisement" onClick={dismiss}
-      className="absolute right-2 top-2 z-10 grid h-9 w-9 place-items-center rounded-full bg-white text-xl text-black shadow">×</button>
-    {children}
+      className="group absolute right-1.5 top-1.5 z-10 grid h-11 w-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white sm:right-3 sm:top-3">
+      <span className="grid h-9 w-9 place-items-center rounded-full border border-[#ddc48d] bg-[#172c24]/95 text-[#fff3d7] shadow-[0_2px_8px_rgba(0,0,0,0.32)] transition-colors group-hover:bg-[#304b3c] group-active:bg-[#102219] motion-reduce:transition-none">
+        <X size={17} strokeWidth={1.7} aria-hidden="true" />
+      </span>
+    </button>
+    {visible && children}
   </dialog>;
 }

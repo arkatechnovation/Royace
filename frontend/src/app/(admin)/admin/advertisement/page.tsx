@@ -18,6 +18,7 @@ function PlacementEditor({ placement, initial }: { placement: Advertisement['_id
   const [message, setMessage] = useState(initial?.message ?? '');
   const [image, setImage] = useState(initial?.image ?? '');
   const [mobileImage, setMobileImage] = useState(initial?.mobileImage ?? '');
+  const [clips, setClips] = useState({ video: initial?.video || '', mobileVideo: initial?.mobileVideo || '', mobileVideoOverride: initial?.mobileVideoOverride || '' });
   const [link, setLink] = useState(initial?.link ?? '');
   const [start, setStart] = useState(localDate(initial?.startsAt));
   const [end, setEnd] = useState(localDate(initial?.endsAt));
@@ -29,7 +30,7 @@ function PlacementEditor({ placement, initial }: { placement: Advertisement['_id
     setBusy(true);
     setStatus('');
     try {
-      await adminApi.put('/advertisements/admin/' + placement, { enabled, title, message, image, mobileImage, link,
+      await adminApi.put('/advertisements/admin/' + placement, { enabled, title, message, image, mobileImage, link, ...(placement === 'popup' ? clips : {}),
         startsAt: start ? new Date(start).toISOString() : null, endsAt: end ? new Date(end).toISOString() : null });
       setStatus('Saved.');
     } catch (err: any) { setStatus(String(err.response?.data?.message || 'Could not save advertisement.')); }
@@ -48,6 +49,29 @@ function PlacementEditor({ placement, initial }: { placement: Advertisement['_id
       setStatus('Image ready. Save to apply.');
     } catch { setStatus('Image upload failed. Choose an image under 8 MB.'); }
     finally { setBusy(false); }
+  }
+
+  async function uploadVideo(device: 'desktop' | 'mobile', file?: File) {
+    if (!file) return;
+    if (file.size > 40 * 1024 * 1024) { setStatus('Choose a video under 40 MB.'); return; }
+    setBusy(true);
+    setStatus('Uploading video…');
+    try {
+      const form = new FormData();
+      form.append('video', file);
+      form.append('variant', device);
+      const result = await adminApi.post('/advertisements/admin/video', form, {
+        onUploadProgress: event => {
+          if (event.total && event.loaded >= event.total) setStatus('Optimizing video…');
+        },
+      });
+      setClips(current => device === 'mobile'
+        ? { ...current, mobileVideoOverride: result.data.mobileVideo }
+        : { ...current, video: result.data.video, mobileVideo: result.data.mobileVideo });
+      setStatus('Video ready. Save changes to apply.');
+    } catch (err: any) {
+      setStatus(String(err.response?.data?.message || 'Video upload failed. Please retry.'));
+    } finally { setBusy(false); }
   }
 
   function artworkField(label: string, url: string, setArtwork: (url: string) => void) {
@@ -70,6 +94,26 @@ function PlacementEditor({ placement, initial }: { placement: Advertisement['_id
       <label className="flex items-center gap-2"><input type="checkbox" checked={enabled} onChange={e => setEnabled(e.target.checked)} /> Enabled</label>
       <label className="block">Title<input className="admin-input" maxLength={160} value={title} onChange={e => setTitle(e.target.value)} /></label>
       <label className="block">Message<textarea className="admin-input" maxLength={600} value={message} onChange={e => setMessage(e.target.value)} /></label>
+      {placement === 'popup' && <div className="space-y-2">
+        {(['desktop', 'mobile'] as const).map(device => {
+          const label = device === 'mobile' ? 'Mobile campaign video' : 'Desktop campaign video';
+          const clip = device === 'mobile' ? clips.mobileVideoOverride : clips.video;
+          return <div key={device} className="space-y-1">
+            <label className="block">{label}<input type="file" accept="video/mp4,video/quicktime,video/webm,.mov" className="block text-sm" onChange={e => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              void uploadVideo(device, file);
+            }} /></label>
+            {clip && <>
+              <video aria-label={label + ' preview'} controls muted playsInline preload="metadata" src={getAssetUrl(clip)} className="max-h-40 max-w-full" />
+              <button type="button" className="text-sm underline" onClick={() => setClips(current => device === 'mobile'
+                ? { ...current, mobileVideoOverride: '' }
+                : { ...current, video: '', mobileVideo: '' })}>Remove {label.toLowerCase()}</button>
+            </>}
+          </div>;
+        })}
+        <p className="text-sm text-gray-600">Upload a separate portrait clip for phones, or use one video across both devices. MP4, MOV or WebM, up to 40 MB each. The first 30 seconds are optimized for muted playback.</p>
+      </div>}
       {artworkField('Desktop image', image, setImage)}
       {artworkField('Mobile image', mobileImage, setMobileImage)}
       <p className="text-sm text-gray-600">If you upload one image, it appears on both mobile and desktop.</p>

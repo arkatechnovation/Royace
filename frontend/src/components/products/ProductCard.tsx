@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { addToCartThunk } from '../../store/slices/cartSlice';
 import { openAuthModal, openCartDrawer, addToast } from '../../store/slices/uiSlice';
-import { defaultOfferTitle, discountPercent } from '@/lib/productOffer';
+import ProductOffer from './ProductOffer';
 import { getAssetUrl } from '@/lib/urls';
 import { selectIsWishlisted, toggleWishlistItem } from '@/store/slices/wishlistSlice';
 
@@ -359,18 +359,7 @@ export function ProductCard({ product }: ProductCardProps) {
               </del>
             )}
           </div>
-          {onSale && (
-            <div className="mt-1.5 space-y-0.5 font-serif">
-              {!product.hideOfferText && (
-                <p className="text-sm font-medium text-[var(--gold-light)]">
-                  {product.offerTitle || defaultOfferTitle} · {discountPercent(product.retailPrice, product.sellingPrice)}% off
-                </p>
-              )}
-              <p className="text-sm text-[#ffb3ae]">
-                Save Rs. {savings.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-              </p>
-            </div>
-          )}
+          <ProductOffer product={product} compact />
 
           {/* Color swatches */}
           {product.colors && product.colors.length > 0 && (
