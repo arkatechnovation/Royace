@@ -5,6 +5,7 @@ import { unlink } from 'fs/promises';
 import { join } from 'path';
 import { promisify } from 'util';
 
+const bundledFFmpeg: string | null = require('ffmpeg-static');
 const run = promisify(execFile);
 let encoding = false;
 
@@ -21,7 +22,7 @@ export async function optimizeCampaignVideo(input: string, directory: string, mo
         if (mobileOnly && device === 'desktop') continue;
         const output = join(directory, name + '-' + device + '.mp4');
         outputs.push(output);
-        await run('ffmpeg', ['-nostdin', '-hide_banner', '-loglevel', 'error', '-protocol_whitelist', 'file',
+        await run(process.env.FFMPEG_PATH || bundledFFmpeg || 'ffmpeg', ['-nostdin', '-hide_banner', '-loglevel', 'error', '-protocol_whitelist', 'file',
           '-format_whitelist', 'mov,matroska,webm', '-threads', '1', '-i', input, '-map', '0:V:0',
           '-t', '30', '-an', '-sn', '-dn', '-map_metadata', '-1', '-map_chapters', '-1',
           '-filter_threads', '1', '-vf', `scale=w='min(${size},iw)':h='min(${size},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos,setsar=1`,
