@@ -20,7 +20,11 @@ const nextConfig = {
     return [
       {
         source: "/product/:id/share-card.jpg",
-        destination: "/product/:id/share-image",
+        destination: "/images/royace-logo-card.jpg",
+      },
+      {
+        source: "/product/:id/share-image",
+        destination: "/images/royace-logo-card.jpg",
       },
       {
         source: "/uploads/:path*",

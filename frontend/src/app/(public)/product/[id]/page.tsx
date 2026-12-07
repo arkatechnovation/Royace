@@ -38,11 +38,11 @@ export async function generateMetadata({
     || details || `Explore ${product.name} from the Royace Lighting collection.`;
   const description = copy.length > 160 ? copy.slice(0, 157).trimEnd() + '…' : copy;
   const images = [{
-    url: `/product/${encodeURIComponent(id)}/share-card.jpg?v=ivory`,
+    url: '/images/royace-logo-card.jpg',
     type: 'image/jpeg',
     width: 1000,
     height: 525,
-    alt: `${product.name} — Royace Lighting`,
+    alt: 'Royace Lighting logo',
   }];
   return {
     title,

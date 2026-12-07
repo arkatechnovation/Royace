@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { MouseEvent, PointerEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -107,46 +107,19 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     }
   };
 
-  const shareDialog = useRef<HTMLDialogElement>(null);
-  const [shareFile, setShareFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState('');
-  useEffect(() => {
-    if (!shareFile) return;
-    const url = URL.createObjectURL(shareFile);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [shareFile]);
-  const [loadingCard, setLoadingCard] = useState(false);
-  const sharePath = `/product/${encodeURIComponent(product.slug || product._id)}`;
-  const cardPath = `${sharePath}/share-card.jpg?v=ivory`;
-  const prepareShare = async () => {
-    shareDialog.current?.showModal();
-    if (loadingCard || shareFile) return;
-    setLoadingCard(true);
-    try {
-      const response = await fetch(cardPath, { signal: AbortSignal.timeout(12000) });
-      if (!response.ok || !response.headers.get('content-type')?.includes('image/jpeg')) return;
-      setShareFile(new File([await response.blob()], 'royace-product.jpg', { type: 'image/jpeg' }));
-    } catch {
-      // The link remains available when the image cannot be downloaded.
-    } finally {
-      setLoadingCard(false);
-    }
-  };
   const handleShare = async () => {
+    const sharePath = `/product/${encodeURIComponent(product.slug || product._id)}`;
     const url = new URL(sharePath, window.location.origin).href;
     try {
       if (navigator.share) {
-        const attachment = { files: shareFile ? [shareFile] : [], text: url };
-        const data = shareFile && navigator.canShare?.(attachment) ? attachment : { url };
-        await navigator.share(data);
+        await navigator.share({ url });
       } else {
         await navigator.clipboard.writeText(url);
         dispatch(addToast({ message: 'Product link copied', type: 'info' }));
       }
     } catch (error) {
       if (!(error instanceof Error && error.name === 'AbortError')) {
-        dispatch(addToast({ message: 'Use the product link below to share.', type: 'info' }));
+        dispatch(addToast({ message: 'Copy the product link from the address bar to share.', type: 'info' }));
       }
     }
   };
@@ -574,25 +547,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 style={{ fill: wishlisted ? '#ef4444' : 'none', transition: 'fill 0.2s ease' }}
               />
             </button>
-            <button className="flex h-12 w-12 shrink-0 items-center justify-center border border-[#173126]/14 bg-[#f7f1e8] text-[#173126]/65 transition hover:border-[#006039]/40 hover:bg-[#006039]/8 hover:text-[#006039]" aria-label="Share product" onClick={prepareShare}>
+            <button className="flex h-12 w-12 shrink-0 items-center justify-center border border-[#173126]/14 bg-[#f7f1e8] text-[#173126]/65 transition hover:border-[#006039]/40 hover:bg-[#006039]/8 hover:text-[#006039]" aria-label="Share product" onClick={handleShare}>
               <Share2 size={15} strokeWidth={1.5} />
             </button>
           </div>
-
-          <dialog ref={shareDialog} aria-label="Share product" className="m-auto w-[min(92vw,26rem)] rounded-xl bg-white p-5 text-[#173126] backdrop:bg-black/50">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Share {product.name}</h2>
-              <button aria-label="Close share options" onClick={() => shareDialog.current?.close()}><X size={20} /></button>
-            </div>
-            {previewUrl && <img src={previewUrl} alt={product.name} className="mb-4 w-full rounded" />}
-            <button onClick={handleShare} disabled={loadingCard} className="w-full rounded bg-[#173126] p-3 text-white disabled:opacity-60">
-              {loadingCard ? 'Preparing card…' : 'Share product'}
-            </button>
-            <div className="mt-3 flex justify-between text-sm underline">
-              <a href={previewUrl || cardPath} download="royace-product.jpg">Download card</a>
-              <a href={sharePath}>Product link</a>
-            </div>
-          </dialog>
 
           <div className="mb-7 grid gap-3 sm:grid-cols-2">
             <Link
