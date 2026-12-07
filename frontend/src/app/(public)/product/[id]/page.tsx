@@ -38,9 +38,10 @@ export async function generateMetadata({
     || details || `Explore ${product.name} from the Royace Lighting collection.`;
   const description = copy.length > 160 ? copy.slice(0, 157).trimEnd() + '…' : copy;
   const images = [{
-    url: `/product/${encodeURIComponent(id)}/share-image`,
-    width: 1200,
-    height: 900,
+    url: `/product/${encodeURIComponent(id)}/share-card.jpg`,
+    type: 'image/jpeg',
+    width: 800,
+    height: 600,
     alt: `${product.name} — Royace Lighting`,
   }];
   return {

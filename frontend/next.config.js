@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Some messaging clients fetch previews with a generic browser user agent.
+  htmlLimitedBots: /.*/,
   experimental: {
     // Allow the 40 MiB campaign file plus its multipart envelope through rewrites.
     middlewareClientMaxBodySize: '41mb',
@@ -16,6 +18,10 @@ const nextConfig = {
   async rewrites() {
     const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
     return [
+      {
+        source: "/product/:id/share-card.jpg",
+        destination: "/product/:id/share-image",
+      },
       {
         source: "/uploads/:path*",
         destination: backendUrl.replace(/\/api\/?$/, "") + "/uploads/:path*",
