@@ -118,7 +118,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   }, [shareFile]);
   const [loadingCard, setLoadingCard] = useState(false);
   const sharePath = `/product/${encodeURIComponent(product.slug || product._id)}`;
-  const cardPath = `${sharePath}/share-card.jpg`;
+  const cardPath = `${sharePath}/share-card.jpg?v=ivory`;
   const prepareShare = async () => {
     shareDialog.current?.showModal();
     if (loadingCard || shareFile) return;
