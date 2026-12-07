@@ -5,21 +5,8 @@ import { ProductCard } from '@/components/products/ProductCard';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { PUBLIC_API_URL } from '@/lib/publicCategories';
+import { getProduct } from '@/lib/shareProduct';
 import { buildShopPath } from '@/lib/shopUrls';
-
-async function getProduct(id: string) {
-  try {
-    const res = await fetch(
-      `${PUBLIC_API_URL}/products/${id}`,
-      { cache: 'no-store' },
-    );
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data.data || data;
-  } catch {
-    return null;
-  }
-}
 
 async function getRelated(category: string | undefined, excludeId: string) {
   if (!category) return [];
@@ -43,9 +30,27 @@ export async function generateMetadata({
   const { id } = await params;
   const product = await getProduct(id);
   if (!product) return { title: 'Product — Royace Lighting' };
+  const title = `${product.name} — Royace Lighting`;
+  const category = typeof product.category === 'object' ? product.category?.name : '';
+  const details = [category, product.finish, product.dimension?.raw || product.size]
+    .filter(Boolean).join(' · ');
+  const copy = product.description?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+    || details || `Explore ${product.name} from the Royace Lighting collection.`;
+  const description = copy.length > 160 ? copy.slice(0, 157).trimEnd() + '…' : copy;
+  const images = [{
+    url: `/product/${encodeURIComponent(id)}/share-image`,
+    width: 1200,
+    height: 900,
+    alt: `${product.name} — Royace Lighting`,
+  }];
   return {
-    title: `${product.name} — Royace Lighting`,
-    description: product.description?.substring(0, 160) || `${product.name} — Handcrafted luxury lighting by Royace.`,
+    title,
+    description,
+    openGraph: {
+      type: 'website', siteName: 'Royace Lighting', title, description, images,
+      url: `/product/${encodeURIComponent(product.slug || id)}`,
+    },
+    twitter: { card: 'summary_large_image', title, description, images },
   };
 }
 
