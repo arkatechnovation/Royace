@@ -4,7 +4,6 @@ import { ArrowRight, CheckCircle2, Mail, MapPin, MessageSquare, Phone, Tag, User
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
-import { submitEnquiry } from '@/lib/submitEnquiry';
 import styles from './HomeEnquiry.module.css';
 
 const fields = [
@@ -70,10 +69,6 @@ function EnquiryPanel() {
         throw new Error('Enquiry was not saved');
       }
 
-      // The enquiry is already saved in Admin even if the email service fails.
-      void submitEnquiry(enquiry, { keepalive: true }).catch(() => {
-        console.warn('Homepage enquiry saved, but the email notification failed.');
-      });
       form.reset();
       setStatus('sent');
     } catch {
@@ -96,7 +91,7 @@ function EnquiryPanel() {
   }
 
   return (
-    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+clamp(1rem,3vw,1.5rem))] right-[clamp(1rem,3vw,1.5rem)] z-[110]">
+    <div className={`${styles.position} fixed bottom-[calc(env(safe-area-inset-bottom)+clamp(1rem,3vw,1.5rem))] right-[clamp(1rem,3vw,1.5rem)] z-[110]`}>
       <section
         id="home-enquiry"
         aria-labelledby="home-enquiry-title"

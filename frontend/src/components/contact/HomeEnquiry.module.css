@@ -72,3 +72,13 @@
     height: 1.5rem;
   }
 }
+
+@media (max-width: 359px) {
+  .position:has(.card) {
+    bottom: calc(env(safe-area-inset-bottom) + 5rem);
+  }
+
+  .position .card {
+    max-height: calc(100dvh - 6rem - env(safe-area-inset-bottom));
+  }
+}

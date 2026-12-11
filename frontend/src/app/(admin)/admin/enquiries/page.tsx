@@ -51,6 +51,8 @@ export default function AdminEnquiriesPage() {
   const { data: enquiryData, isLoading: enquiriesLoading } = useQuery({
     queryKey: ['admin-enquiries', page, limit, status, search],
     enabled: tab === 'enquiries',
+    refetchInterval: (query) => query.state.data?.enquiries?.some((row: { notificationStatus?: string }) =>
+      row.notificationStatus === 'pending' || row.notificationStatus === 'sending') ? 10000 : false,
     queryFn: async () => {
       const params = new URLSearchParams({ page: String(page), limit: String(limit) });
       if (status) params.set('status', status);
@@ -68,6 +70,11 @@ export default function AdminEnquiriesPage() {
       const res = await adminApi.get(`/newsletter/admin/all?${params}`);
       return res.data.data;
     },
+  });
+
+  const retryEmail = useMutation({
+    mutationFn: (id: string) => adminApi.post(`/enquiries/admin/${id}/retry-email`),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['admin-enquiries'] }),
   });
 
   const updateStatus = useMutation({
@@ -209,6 +216,19 @@ export default function AdminEnquiriesPage() {
                     </td>
                     <td className="px-5 py-4">
                       <p className="text-sm font-medium text-gray-900">{enquiry.subject}</p>
+                      {enquiry.notificationStatus && (
+                        <div className="mt-1 text-xs text-gray-600">
+                          Email: {enquiry.notificationStatus}
+                          {(['failed', 'pending'].includes(enquiry.notificationStatus) ||
+                            (enquiry.notificationStatus === 'sending' && Date.now() - Date.parse(enquiry.notificationAttemptAt) > 60000)) && (
+                            <button type="button" className="ml-2 underline" disabled={retryEmail.isPending}
+                              onClick={() => retryEmail.mutate(enquiry._id)}>Retry email</button>
+                          )}
+                          {retryEmail.isError && retryEmail.variables === enquiry._id && (
+                            <p role="alert">Retry request failed. Please try again.</p>
+                          )}
+                        </div>
+                      )}
                       {enquiry.product && <p className="text-xs text-gray-500">Product: {enquiry.product}</p>}
                     </td>
                     <td className="px-5 py-4">

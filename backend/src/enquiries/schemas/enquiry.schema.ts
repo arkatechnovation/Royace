@@ -36,6 +36,12 @@ export class Enquiry {
   @Prop({ trim: true, default: 'contact-us' })
   source: string;
 
+  @Prop({ enum: ['pending', 'sending', 'accepted', 'failed'] })
+  notificationStatus?: string;
+
+  @Prop()
+  notificationAttemptAt?: Date;
+
   @Prop({ trim: true })
   product?: string;
 

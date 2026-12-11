@@ -14,6 +14,12 @@ export class EnquiriesController {
   }
 
   @UseGuards(JwtAuthGuard, AdminGuard)
+  @Post('admin/:id/retry-email')
+  async retryEmail(@Param('id') id: string) {
+    return { success: true, data: await this.enquiriesService.sendNotification(id) };
+  }
+
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @Get('admin/all')
   async findAll(
     @Query('page') page?: string,
