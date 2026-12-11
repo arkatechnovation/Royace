@@ -24,8 +24,14 @@ export class Enquiry {
   @Prop({ required: true, trim: true })
   subject: string;
 
-  @Prop({ required: true, trim: true })
-  message: string;
+  @Prop({ trim: true })
+  message?: string;
+
+  @Prop({ trim: true })
+  city?: string;
+
+  @Prop({ trim: true })
+  pinCode?: string;
 
   @Prop({ trim: true, default: 'contact-us' })
   source: string;

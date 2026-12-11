@@ -37,6 +37,7 @@ export async function generateMetadata({
   const copy = product.description?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
     || details || `Explore ${product.name} from the Royace Lighting collection.`;
   const description = copy.length > 160 ? copy.slice(0, 157).trimEnd() + '…' : copy;
+  const productPath = `/product/${encodeURIComponent(product.slug || id)}`;
   const images = [{
     url: '/images/royace-logo-card.jpg',
     type: 'image/jpeg',
@@ -47,9 +48,10 @@ export async function generateMetadata({
   return {
     title,
     description,
+    alternates: { canonical: productPath },
     openGraph: {
       type: 'website', siteName: 'Royace Lighting', title, description, images,
-      url: `/product/${encodeURIComponent(product.slug || id)}`,
+      url: productPath,
     },
     twitter: { card: 'summary_large_image', title, description, images },
   };

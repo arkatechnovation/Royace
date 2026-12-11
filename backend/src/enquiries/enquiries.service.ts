@@ -22,6 +22,8 @@ export class EnquiriesService {
       phone: dto.phone?.trim(),
       subject: dto.subject?.trim(),
       message: dto.message?.trim(),
+      city: dto.city?.trim(),
+      pinCode: dto.pinCode,
       source: dto.source?.trim() || 'contact-us',
       product: dto.product?.trim(),
     });
@@ -54,6 +56,8 @@ export class EnquiriesService {
         { phone: regex },
         { subject: regex },
         { message: regex },
+        { city: regex },
+        { pinCode: regex },
         { product: regex },
       ];
     }
@@ -63,11 +67,25 @@ export class EnquiriesService {
         .find(filter)
         .sort({ createdAt: -1 })
         .skip((pageNum - 1) * limitNum)
-        .limit(limitNum),
+        .limit(limitNum)
+        .lean(),
       this.enquiryModel.countDocuments(filter),
     ]);
 
-    return { enquiries, total, page: pageNum, pages: Math.ceil(total / limitNum) };
+    return {
+      enquiries: enquiries.map((enquiry) => {
+        // Earlier homepage submissions stored the location in the message field.
+        const location = enquiry.source === 'homepage-enquiry' && !enquiry.city && !enquiry.pinCode
+          ? enquiry.message?.match(/^City: (.+)\r?\nPIN code: ([1-9][0-9]{5})$/)
+          : null;
+        return location
+          ? { ...enquiry, city: location[1].trim(), pinCode: location[2], message: undefined }
+          : enquiry;
+      }),
+      total,
+      page: pageNum,
+      pages: Math.ceil(total / limitNum),
+    };
   }
 
   async getStats() {

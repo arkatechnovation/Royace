@@ -4,7 +4,7 @@ import { ReactNode } from 'react';
 import { Providers } from '@/components/Providers';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://royace.in'),
+  metadataBase: new URL('https://www.royace.in'),
   title: 'Royace Lighting - Luxury Chandeliers & Handcrafted Lighting',
   description:
     'Bespoke chandeliers and luxury lighting for extraordinary interiors.',

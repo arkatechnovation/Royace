@@ -98,6 +98,11 @@
 }
 
 @layer components {
+  .public-site:has(#home-enquiry) > [data-whatsapp-button] {
+    left: clamp(1rem, 3vw, 1.5rem);
+    right: auto;
+  }
+
   .btn-primary {
     @apply relative inline-flex min-h-[46px] items-center justify-center gap-2 overflow-hidden border border-[#e4c77c]/55 bg-[#006039] px-6 py-3 text-center text-xs font-bold uppercase tracking-[0.2em] text-[#faf7f0] transition duration-300 hover:-translate-y-0.5 hover:border-[#e4c77c] hover:shadow-[0_24px_58px_rgba(0,0,0,0.34)];
     font-family: var(--font-body);

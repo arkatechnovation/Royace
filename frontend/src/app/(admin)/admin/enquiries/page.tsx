@@ -186,7 +186,7 @@ export default function AdminEnquiriesPage() {
             <table className="w-full min-w-[1040px]">
               <thead className="border-b border-gray-100 bg-gray-50">
                 <tr>
-                  {['Customer', 'Subject', 'Message', 'Source', 'Status', 'Date', 'Action'].map((h) => (
+                  {['Customer', 'Subject', 'Message', 'Location', 'Source', 'Status', 'Date', 'Action'].map((h) => (
                     <th key={h} className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">{h}</th>
                   ))}
                 </tr>
@@ -195,7 +195,7 @@ export default function AdminEnquiriesPage() {
                 {isLoading ? (
                   Array.from({ length: 6 }).map((_, i) => (
                     <tr key={i} className="border-b border-gray-50">
-                      {Array.from({ length: 7 }).map((__, j) => (
+                      {Array.from({ length: 8 }).map((__, j) => (
                         <td key={j} className="px-5 py-4"><div className="h-3 w-24 animate-pulse rounded bg-gray-100" /></td>
                       ))}
                     </tr>
@@ -212,7 +212,10 @@ export default function AdminEnquiriesPage() {
                       {enquiry.product && <p className="text-xs text-gray-500">Product: {enquiry.product}</p>}
                     </td>
                     <td className="px-5 py-4">
-                      <p className="max-w-sm text-sm text-gray-600 line-clamp-3">{enquiry.message}</p>
+                      <p className="max-w-sm text-sm text-gray-600 line-clamp-3">{enquiry.message || '—'}</p>
+                    </td>
+                    <td className="px-5 py-4 text-sm text-gray-600">
+                      {[enquiry.city, enquiry.pinCode].filter(Boolean).join(', ') || '—'}
                     </td>
                     <td className="px-5 py-4 text-sm text-gray-500">{enquiry.source || '-'}</td>
                     <td className="px-5 py-4">
@@ -259,7 +262,7 @@ export default function AdminEnquiriesPage() {
                   </tr>
                 )) : (
                   <tr>
-                    <td colSpan={7} className="px-5 py-14 text-center text-sm text-gray-400">No enquiries found</td>
+                    <td colSpan={8} className="px-5 py-14 text-center text-sm text-gray-400">No enquiries found</td>
                   </tr>
                 )}
               </tbody>

@@ -1,4 +1,6 @@
+import { HomeEnquiry } from '@/components/contact/HomeEnquiry';
 import { AdvertisementPlacement } from '@/components/layout/AdvertisementPlacement';
+import type { Metadata } from 'next';
 import { ReactNode } from 'react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
@@ -7,6 +9,10 @@ import { AuthModal } from '@/components/auth/AuthModal';
 import { Toaster } from '@/components/ui/Toaster';
 import { PageTransition } from '@/components/layout/PageTransition';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
+
+export const metadata: Metadata = {
+  alternates: { canonical: './' },
+};
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
@@ -17,6 +23,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <CartDrawer />
       <AuthModal />
       <Toaster />
+      <HomeEnquiry />
       <WhatsAppButton />
       <AdvertisementPlacement placement="popup" />
     </div>

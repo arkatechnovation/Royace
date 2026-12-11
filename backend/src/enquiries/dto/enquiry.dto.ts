@@ -1,4 +1,4 @@
-import { IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength, ValidateIf } from 'class-validator';
 import { EnquiryStatus } from '../schemas/enquiry.schema';
 
 export class CreateEnquiryDto {
@@ -21,10 +21,22 @@ export class CreateEnquiryDto {
   @MaxLength(120)
   subject: string;
 
+  @ValidateIf((dto) => dto.source !== 'homepage-enquiry' || dto.message !== undefined)
   @IsString()
   @MinLength(5)
   @MaxLength(2000)
-  message: string;
+  message?: string;
+
+  @ValidateIf((dto) => (dto.source === 'homepage-enquiry' && dto.message === undefined) || dto.city !== undefined)
+  @IsString()
+  @Matches(/\S/, { message: 'City is required' })
+  @MaxLength(120)
+  city?: string;
+
+  @ValidateIf((dto) => (dto.source === 'homepage-enquiry' && dto.message === undefined) || dto.pinCode !== undefined)
+  @IsString()
+  @Matches(/^[1-9][0-9]{5}$/)
+  pinCode?: string;
 
   @IsOptional()
   @IsString()

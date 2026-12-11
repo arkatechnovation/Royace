@@ -1,0 +1,74 @@
+.card {
+  --enquiry-ivory: #fbf0dc;
+  border-color: #ba985e;
+  background:
+    radial-gradient(ellipse at 12% 45%, #fff9ee, transparent 75%),
+    var(--enquiry-ivory);
+  box-shadow: 0 18px 48px #10201755, 0 3px 10px #18170e33;
+}
+
+.header {
+  background:
+    radial-gradient(ellipse at 83% 52%, #79632b55, transparent 43%),
+    linear-gradient(120deg, #142d1c, #193623 65%, #0c261a);
+}
+
+.header::before,
+.header::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1.2rem;
+  content: '';
+  pointer-events: none;
+  clip-path: polygon(0 100%, 7% 82%, 16% 75%, 27% 76%, 43% 80%, 58% 77%, 70% 65%, 84% 42%, 100% 8%, 100% 100%);
+  clip-path: shape(from 0% 100%, curve to 43% 80% with 11% 52% / 26% 82%, curve to 100% 8% with 68% 84% / 84% 31%, line to 100% 100%, close);
+}
+
+.header::before {
+  bottom: 1.5px;
+  background: linear-gradient(90deg, #b38442, #f5d998 43%, #c08d43 82%, #efc783);
+}
+
+.header::after {
+  background: linear-gradient(90deg, #fff7e9, var(--enquiry-ivory));
+}
+
+.field {
+  border-radius: 0.55rem;
+  border-color: #d9c5a3;
+  background: linear-gradient(180deg, #fffdf7, #fff8eb);
+  box-shadow: 0 2px 4px #61401a0b;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.field:focus {
+  border-color: #98713a;
+  box-shadow: 0 0 0 2px #bd8a3d38;
+}
+
+.fieldIcon {
+  transition: color 150ms ease;
+}
+
+.fieldWrap:focus-within .fieldIcon {
+  color: #815a25;
+}
+
+.submit {
+  border-color: #c69c55;
+  background: linear-gradient(175deg, #26543b 0%, #173c2a 48%, #102f21 100%);
+  box-shadow: inset 0 1px 0 #f2d59840, 0 5px 12px #79501d40;
+  font-family: Georgia, serif;
+  transition: box-shadow 150ms ease, filter 150ms ease;
+}
+
+.submit:hover:not(:disabled) {
+  box-shadow: inset 0 1px 0 #f2d59865, 0 6px 15px #79501d58;
+}
+
+@media (min-width: 640px) {
+  .header::before,
+  .header::after {
+    height: 1.5rem;
+  }
+}

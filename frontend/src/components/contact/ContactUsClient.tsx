@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { submitEnquiry } from '@/lib/submitEnquiry';
 import { FormEvent, useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -77,7 +78,6 @@ const whatsappNumber = SITE_CONTACT.phone.replace(/\D/g, '');
 const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
   'Hi Royace Lighting, I need help with a lighting enquiry.',
 )}`;
-const formSubmitEndpoint = `https://formsubmit.co/ajax/${SITE_CONTACT.email}`;
 
 export function ContactUsClient() {
   const [submitted, setSubmitted] = useState(false);
@@ -100,18 +100,7 @@ export function ContactUsClient() {
     const formData = new FormData(form);
 
     try {
-      const response = await fetch(formSubmitEndpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          _subject: 'New Royace Lighting website enquiry',
-          _template: 'table',
-          _captcha: 'false',
-          _replyto: formData.get('email'),
-          _url: window.location.href,
+      await submitEnquiry({
         name: formData.get('name'),
         email: formData.get('email'),
         phone: formData.get('phone'),
@@ -119,12 +108,7 @@ export function ContactUsClient() {
         message: formData.get('message'),
         source: 'contact-us',
         product: new URLSearchParams(window.location.search).get('product') || undefined,
-        }),
       });
-
-      if (!response.ok) {
-        throw new Error('Unable to submit enquiry');
-      }
 
       setSubmitted(true);
       form.reset();

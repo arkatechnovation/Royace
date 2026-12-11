@@ -12,6 +12,7 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"
+      data-whatsapp-button=""
       className="fixed bottom-[clamp(1rem,3vw,1.5rem)] right-[clamp(1rem,3vw,1.5rem)] z-[120] flex h-[54px] w-[54px] items-center justify-center rounded-full border border-white/30 bg-[#25d366] text-white shadow-[0_18px_38px_rgba(0,0,0,0.28)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_46px_rgba(0,0,0,0.34)] [&_svg]:h-[30px] [&_svg]:w-[30px]"
     >
       <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">

@@ -17,6 +17,7 @@ import ExperienceStoresSection from '@/components/home/BannerVideoSection';
 
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/' },
   title: 'Royace Lighting - Luxury Chandeliers & Handcrafted Lighting',
   description:
     'Premium decorative lighting for Indian homes, villas, hotels, offices, and commercial projects. Explore chandeliers, pendants, wall lights, and custom lighting.',
