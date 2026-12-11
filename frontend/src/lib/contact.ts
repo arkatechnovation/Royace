@@ -1,4 +1,4 @@
-const registeredAddress = '2/1, Main Road, Kirti Nagar, Delhi-110015';
+const registeredAddress = 'Royace Lighting, 2/1 Main Road, Kirti Nagar, Delhi-110015';
 const mapQuery = encodeURIComponent(registeredAddress);
 
 export const SITE_CONTACT = {
