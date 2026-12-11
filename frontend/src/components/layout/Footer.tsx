@@ -243,7 +243,7 @@ export function Footer() {
                 rel="noreferrer"
                 className={`${footerLinkClass} leading-7`}
               >
-                Royace Lighting, 2/25 Main Road<br />Kirti Nagar, Near Police Station, New Delhi
+                {SITE_CONTACT.registeredAddress}
               </Link>
             </li>
           </ul>

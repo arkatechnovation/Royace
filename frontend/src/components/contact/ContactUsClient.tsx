@@ -79,9 +79,6 @@ const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
 )}`;
 const formSubmitEndpoint = `https://formsubmit.co/ajax/${SITE_CONTACT.email}`;
 
-const mapEmbedSrc =
-  'https://www.google.com/maps?q=Royace%20Lighting%202%2F25%20Main%20Road%20Kirti%20Nagar%20Near%20Police%20Station%20New%20Delhi&output=embed';
-
 export function ContactUsClient() {
   const [submitted, setSubmitted] = useState(false);
   const [selectedSubject, setSelectedSubject] = useState('');
@@ -273,7 +270,7 @@ export function ContactUsClient() {
             <div className="mt-5 overflow-hidden border border-white/10 bg-[#173126]/45">
               <iframe
                 title="Royace Lighting office location"
-                src={mapEmbedSrc}
+                src={SITE_CONTACT.mapEmbedUrl}
                 className="h-[360px] w-full"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
