@@ -1,5 +1,6 @@
 'use client';
 
+import { submitEnquiry } from '@/lib/submitEnquiry';
 import { ArrowRight, CheckCircle2, Mail, MapPin, MessageSquare, Phone, Tag, UserRound, X } from 'lucide-react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -59,16 +60,7 @@ function EnquiryPanel() {
     setStatus('sending');
 
     try {
-      const response = await fetch('/api/enquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(enquiry),
-      });
-
-      if (!response.ok || (await response.json()).success !== true) {
-        throw new Error('Enquiry was not saved');
-      }
-
+      await submitEnquiry(enquiry);
       form.reset();
       setStatus('sent');
     } catch {

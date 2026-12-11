@@ -1,4 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { createTransport } from 'nodemailer';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { CreateEnquiryDto } from './dto/enquiry.dto';
@@ -12,6 +14,7 @@ export class EnquiriesService {
   constructor(
     @InjectModel(Enquiry.name) private enquiryModel: Model<EnquiryDocument>,
     private deletedItemsService: DeletedItemsService,
+    private config: ConfigService,
   ) {}
 
   async create(dto: CreateEnquiryDto) {
@@ -19,7 +22,7 @@ export class EnquiriesService {
     if (!email) throw new BadRequestException('Email address is required');
 
     const enquiry = await this.enquiryModel.create({
-      notificationStatus: dto.source === 'homepage-enquiry' ? 'pending' : undefined,
+      notificationStatus: 'pending',
       name: dto.name?.trim(),
       email,
       phone: dto.phone?.trim(),
@@ -30,12 +33,10 @@ export class EnquiriesService {
       source: dto.source?.trim() || 'contact-us',
       product: dto.product?.trim(),
     });
-    if (enquiry.notificationStatus === 'pending') {
-      // Persistence is complete. A failed or interrupted attempt can be retried in Admin.
-      void this.sendNotification(String(enquiry._id)).catch(() =>
-        this.logger.warn(`Notification attempt interrupted for enquiry ${enquiry._id}`),
-      );
-    }
+    // Persistence is complete. A failed or interrupted attempt can be retried in Admin.
+    void this.sendNotification(String(enquiry._id)).catch(() =>
+      this.logger.warn(`Notification attempt interrupted for enquiry ${enquiry._id}`),
+    );
     return enquiry;
   }
 
@@ -44,7 +45,6 @@ export class EnquiriesService {
     const attemptAt = new Date();
     const enquiry = await this.enquiryModel.findOneAndUpdate({
       _id: id,
-      source: 'homepage-enquiry',
       $or: [
         { notificationStatus: { $in: ['pending', 'failed'] } },
         { notificationStatus: 'sending', notificationAttemptAt: { $lt: new Date(Date.now() - 60000) } },
@@ -54,27 +54,64 @@ export class EnquiriesService {
 
     let status = 'failed';
     try {
-      const response = await fetch('https://formsubmit.co/ajax/inquiry@royace.in', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({
-          _subject: 'New Royace Lighting website enquiry',
-          _template: 'table',
-          _captcha: 'false',
-          _url: 'https://www.royace.in/',
-          _replyto: enquiry.email,
-          name: enquiry.name,
-          email: enquiry.email,
-          phone: enquiry.phone,
-          city: enquiry.city,
-          pinCode: enquiry.pinCode,
-          message: enquiry.message,
-          subject: enquiry.subject,
-        }),
+      const host = this.config.get<string>('ENQUIRY_SMTP_HOST');
+      const servername = this.config.get<string>('ENQUIRY_SMTP_TLS_SERVERNAME') || host;
+      const user = this.config.get<string>('ENQUIRY_SMTP_USER');
+      const pass = this.config.get<string>('ENQUIRY_SMTP_PASSWORD');
+      const port = Number(this.config.get<string>('ENQUIRY_SMTP_PORT') || 465);
+
+      if (!host || !user || !pass || !Number.isInteger(port) || port < 1 || port > 65535) {
+        throw new Error('Invalid enquiry SMTP configuration');
+      }
+
+      const smtp = createTransport({
+        host,
+        port,
+        secure: port === 465,
+        requireTLS: port !== 465,
+        auth: { user, pass },
+        tls: { servername },
+        dnsTimeout: 10000,
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 15000,
       });
-      const result = await response.json();
-      if (response.ok && (result.success === true || result.success === 'true')) status = 'accepted';
+
+      const fields = [
+        ['Enquiry ID', id],
+        ['Source', enquiry.source],
+        ['Name', enquiry.name],
+        ['Email', enquiry.email],
+        ['Phone', enquiry.phone],
+        ['Subject', enquiry.subject],
+        ['Product', enquiry.product],
+        ['City', enquiry.city],
+        ['PIN code', enquiry.pinCode],
+        ['Message', enquiry.message],
+      ].filter(([, value]) => value);
+      const rows = fields.map(([label, value]) => {
+        const safeValue = String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/\r\n|\r|\n/g, '<br>');
+        return `<tr>
+          <th scope="row" style="padding:10px 12px;border:1px solid #ddd;background:#f6f6f6;text-align:left;vertical-align:top">${label}</th>
+          <td style="padding:10px 12px;border:1px solid #ddd;overflow-wrap:anywhere">${safeValue}</td>
+        </tr>`;
+      }).join('');
+      const result = await smtp.sendMail({
+        from: { name: 'Royace Lighting Website', address: user },
+        to: user,
+        replyTo: { name: '', address: enquiry.email },
+        subject: 'New Royace Lighting website enquiry',
+        text: fields.map(([label, value]) => `${label}: ${value}`).join('\n'),
+        html: `<h2 style="font-family:Arial,sans-serif">New Royace Lighting enquiry</h2>
+          <table style="width:100%;max-width:640px;border-collapse:collapse;font:14px Arial,sans-serif">
+            <tbody>${rows}</tbody>
+          </table>`,
+      });
+      if (result.accepted.length > 0) status = 'accepted';
     } catch {
       this.logger.warn(`Notification request failed for enquiry ${id}`);
     }

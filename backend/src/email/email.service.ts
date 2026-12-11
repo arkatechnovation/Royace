@@ -178,7 +178,7 @@ export class EmailService {
         <p style="margin:0;font-size:16px;color:#713f12;">Loved your purchase? Share it with friends! ✨</p>
       </div>
 
-      <p style="color:#6b7280;font-size:13px;margin-top:24px;">If you have any issues with your order, please contact us at inquiry@royace.in</p>`;
+      <p style="color:#6b7280;font-size:13px;margin-top:24px;">If you have any issues with your order, please contact us at enquiry@royace.in</p>`;
 
     if (!this.resend) {
       this.logger.warn(`Skipping delivered email to ${to}: Resend not configured`);

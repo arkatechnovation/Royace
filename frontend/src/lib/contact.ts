@@ -5,7 +5,7 @@ export const SITE_CONTACT = {
   brandName: 'Royace Lighting',
   companyName: 'Royace Lighting',
   gstNumber: 'Available on GST invoice',
-  email: 'inquiry@royace.in',
+  email: 'enquiry@royace.in',
   phone: '+91 98916 19199',
   phoneHref: 'tel:+919891619199',
   registeredAddress,

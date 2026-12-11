@@ -1,29 +1,14 @@
-import { SITE_CONTACT } from '@/lib/contact';
-
-export async function submitEnquiry(
-  fields: Record<string, FormDataEntryValue | undefined | null>,
-  options?: Pick<RequestInit, 'keepalive'>,
-) {
-  const response = await fetch(`https://formsubmit.co/ajax/${SITE_CONTACT.email}`, {
-    ...options,
+export async function submitEnquiry(fields: Record<string, FormDataEntryValue | undefined | null>) {
+  const response = await fetch('/api/enquiries', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify({
-      _subject: 'New Royace Lighting website enquiry',
-      _template: 'table',
-      _captcha: 'false',
-      _replyto: fields.email,
-      _url: window.location.href,
-      ...fields,
-    }),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(fields),
   });
+  const result = await response.json().catch(() => null);
 
-  const result = await response.json();
-
-  if (!response.ok || (result.success !== true && result.success !== 'true')) {
-    throw new Error('Unable to send your enquiry. Please try again.');
+  if (!response.ok || result?.success !== true) {
+    const message = result?.message;
+    const detail = response.status === 400 && Array.isArray(message) ? message[0] : undefined;
+    throw new Error(detail || 'Unable to submit your enquiry. Please try again.');
   }
 }
