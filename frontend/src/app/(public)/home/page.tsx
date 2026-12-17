@@ -18,9 +18,27 @@ import ExperienceStoresSection from '@/components/home/BannerVideoSection';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
-  title: 'Royace Lighting - Luxury Chandeliers & Handcrafted Lighting',
+  title: 'Royace Luxury Lighting | Lighting Showroom in Delhi, Kirti Nagar',
   description:
-    'Premium decorative lighting for Indian homes, villas, hotels, offices, and commercial projects. Explore chandeliers, pendants, wall lights, and custom lighting.',
+    'Explore Decorative wall lights, lamps, pendant, dining and hanging lights. Your go-to jhoomar & chandelier shop in Kirti Nagar for luxury house lighting in Delhi market.',
+  keywords: [
+    'Royace Luxury Lighting',
+    'Lighting Showroom in Delhi',
+    'Lighting Shop in Kirti Nagar',
+    'Lighting Store in New Delhi',
+    'Lighting Showroom Near Me',
+    'Light Shop Near Me',
+    'Jhoomar Shop in Kirti Nagar',
+    'Chandelier Shop in Delhi',
+    'Decorative Wall Lights in Delhi',
+    'Hanging Lights in Kirti Nagar',
+    'Pendant Lighting Shop',
+    'Dining Light Near Kirti Nagar',
+    'Decorative Lamps for Home in Delhi',
+    'Gym Lighting in Delhi',
+    'Facade Lighting in Delhi',
+    'Office Lighting in Delhi',
+  ],
 };
 
 export default async function HomePage() {

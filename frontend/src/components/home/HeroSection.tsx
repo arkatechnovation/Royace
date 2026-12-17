@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 export function HeroSection() {
   return (
     <section className="hero-video-section relative left-1/2 h-[50vh] w-screen -translate-x-1/2 overflow-hidden bg-obsidian text-ivory">
+      <h1 className="sr-only">Luxury Lighting Shop in Kirti Nagar, Delhi</h1>
       <motion.video
         className="hero-video-desktop absolute inset-0 hidden h-full w-full object-cover"
         src="/videos/video-project22.mp4"
