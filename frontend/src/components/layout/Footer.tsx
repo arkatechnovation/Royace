@@ -253,8 +253,8 @@ export function Footer() {
               Working Hours
             </p>
             <p className="mt-3 text-[0.7rem] leading-6 text-white/60">
-              Monday to Saturday<br />
-              10:30 AM - 7:00 PM
+              Monday to Sunday<br />
+              11:00 AM – 8:00 PM
             </p>
           </div>
 

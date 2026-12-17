@@ -10,10 +10,10 @@ export const metadata: Metadata = {
     'Bespoke chandeliers and luxury lighting for extraordinary interiors.',
   icons: {
     icon: [
-      { url: '/royace-logo.png', type: 'image/png' },
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+      { url: '/favicon-96.png', sizes: '96x96', type: 'image/png' },
     ],
-    shortcut: '/royace-logo.png',
-    apple: '/royace-logo.png',
+    apple: { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
   },
 };
 
@@ -40,8 +40,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Roboto:wght@100..900&display=swap"
           rel="stylesheet"
         />
-        <link rel="icon" href="/royace-logo.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/royace-logo.png" />
       </head>
       <body suppressHydrationWarning>
         <Providers>{children}</Providers>
